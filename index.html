@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>مفاجأة العمر ❤️</title>
+        <style>
+        :root {
+            --pink: #ff4d6d;
+            --dark-red: #800f2f;
+            --gold: #ffb703;
+        }
+
+        body, html {
+            margin: 0; padding: 0;
+            font-family: 'Cairo', sans-serif;
+            background: #000;
+            color: #fff;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* شاشة الدخول السرية */
+        #login-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #121212; z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        input {
+            padding: 15px; border-radius: 30px; border: none; font-size: 1.2rem;
+            text-align: center; margin-bottom: 20px; outline: none;
+        }
+
+        .btn {
+            background: var(--pink); color: white; padding: 10px 30px;
+            border-radius: 30px; cursor: pointer; border: none; font-size: 1.1rem;
+        }
+
+        /* الخلفية المتحركة */
+        canvas { position: fixed; top: 0; left: 0; z-index: -1; }
+
+        .main-content { display: none; padding: 20px; opacity: 0; transition: 2s; }
+
+        /* الأقسام */
+        section { min-height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+
+        .counter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .box { background: rgba(255, 255, 255, 0.1); padding: 20px; border-radius: 15px; border: 1px solid var(--pink); }
+        .box span { display: block; font-size: 2.5rem; color: var(--pink); font-weight: bold; }
+
+        /* ألبوم الصور */
+        .gallery { display: flex; flex-wrap: wrap; justify-content: center; gap: 15px; }
+        .photo { 
+            width: 250px; height: 350px; background: #333; 
+            border: 5px solid #fff; border-radius: 10px; transition: 0.5s;
+            cursor: pointer; overflow: hidden;
+        }
+        .photo:hover { transform: scale(1.1) rotate(5deg); z-index: 10; border-color: var(--pink); }
+        .photo img { width: 100%; height: 100%; object-fit: cover; }
+
+        /* مفاجأة الأسماء */
+        #name-reveal { margin-top: 50px; text-align: center; }
+
+        /* تأثيرات النيون */
+        .neon-text { text-shadow: 0 0 10px var(--pink), 0 0 20px var(--pink); }
+
+        /* مشغل الموسيقى */
+        #music-control {
+            position: fixed; bottom: 20px; right: 20px;
+            background: rgba(255,255,255,0.7); padding: 10px; border-radius: 50%;
+            cursor: pointer; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            z-index: 100; font-size: 1.5rem; transition: 0.3s;
+        }
+        #music-control:hover { transform: scale(1.1); background: #fff; }
+    </style>
+    </head>
+    <body>
+
+        <div id="login-overlay">
+            <h2 class="neon-text">اكتبي كلمة السر (تاريخ يومنا المميز)</h2>
+            <input type="password" id="pass" placeholder="مثلاً: 2024">
+            <button class="btn" onclick="checkPass()">افتحي المفاجأة ✨</button>
+        </div>
+
+        <div id="music-control" onclick="toggleMusic()">🎵</div>
+        <audio id="bg-music" loop>
+            <source
+                src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3"
+                type="audio/mpeg">
+        </audio>
+
+        <div class="main-content" id="content">
+            <canvas id="heartCanvas"></canvas>
+
+            <section id="hero">
+                <h1 class="neon-text" style="font-size: 4rem;">أنتِ دنيتي
+                    ❤️</h1>
+                <p>كل ثانية معاكي هي حكاية حب جديدة</p>
+                <div class="counter-grid">
+                    <div class="box"><span id="days">0</span> يوم</div>
+                    <div class="box"><span id="hours">0</span> ساعة</div>
+                    <div class="box"><span id="mins">0</span> دقيقة</div>
+                    <div class="box"><span id="secs">0</span> ثانية</div>
+                </div>
+                <a href="#memories" class="btn"
+                    style="margin-top: 50px; text-decoration: none;">انزلي شوفي
+                    المفاجآت ⬇️</a>
+            </section>
+
+            <section id="memories">
+                <h2 class="neon-text">أجمل لحظاتنا</h2>
+                <div class="gallery">
+                    <div class="photo"><img
+                            src="img/m1.png"></div>
+                    <div class="photo"><img
+                            src="img/m2.png"></div>
+                    <div class="photo"><img
+                            src="img/m3.png"></div>
+                </div>
+            </section>
+
+            <section id="final">
+                <div id="name-reveal">
+                    <h2>اكتبي اسمنا هنا</h2>
+                    <input type="text" id="name1" placeholder="اسمك"> +
+                    <input type="text" id="name2" placeholder="اسمها">
+                    <br>
+                    <button class="btn" onclick="revealLove()">اضغطي هنا
+                        للأبد</button>
+                    <div id="final-msg"
+                        style="display:none; font-size: 2rem; margin-top: 20px;"
+                        class="neon-text"></div>
+                </div>
+            </section>
+        </div>
+
+        <script>
+        // 1. نظام الحماية
+        function checkPass() {
+            const pass = document.getElementById('pass').value;
+            if(pass === "2024") { // عدل الباسورد هنا
+                document.getElementById('login-overlay').style.display = 'none';
+                const content = document.getElementById('content');
+                content.style.display = 'block';
+                setTimeout(() => content.style.opacity = '1', 100);
+                startHearts();
+            } else {
+                alert("كلمة السر غلط.. حاولي تاني يا قمري!");
+            }
+        }
+
+        // 2. عداد الوقت (عدل التاريخ هنا)
+        const startDate = new Date("2024-01-01T00:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = now - startDate;
+            document.getElementById('days').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('hours').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            document.getElementById('mins').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            document.getElementById('secs').innerText = Math.floor((diff % (1000 * 60)) / 1000);
+        }, 1000);
+
+        // 3. تأثير القلوب (Canvas)
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        let hearts = [];
+
+        function startHearts() {
+            class Heart {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = canvas.height + 10;
+                    this.size = Math.random() * 15 + 5;
+                    this.speed = Math.random() * 3 + 1;
+                    this.opacity = 1;
+                }
+                draw() {
+                    ctx.fillStyle = `rgba(255, 77, 109, ${this.opacity})`;
+                    ctx.font = `${this.size}px Arial`;
+                    ctx.fillText('❤️', this.x, this.y);
+                }
+                update() {
+                    this.y -= this.speed;
+                    this.opacity -= 0.005;
+                }
+            }
+            function animate() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                if(Math.random() < 0.1) hearts.push(new Heart());
+                hearts.forEach((h, i) => {
+                    h.update(); h.draw();
+                    if(h.opacity <= 0) hearts.splice(i, 1);
+                });
+                requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // 4. مفاجأة الأسماء
+        function revealLove() {
+            const n1 = document.getElementById('name1').value;
+            const n2 = document.getElementById('name2').value;
+            if(n1 && n2) {
+                const msg = document.getElementById('final-msg');
+                msg.innerHTML = `${n1} ❤️ ${n2} <br> لآخر يوم في العمر!`;
+                msg.style.display = 'block';
+                for(let i=0; i<50; i++) {
+                    setTimeout(() => {
+                        let div = document.createElement('div');
+                        div.innerHTML = "🎉";
+                        div.style.position = "fixed";
+                        div.style.left = Math.random() * 100 + "vw";
+                        div.style.top = "-10px";
+                        div.style.fontSize = "2rem";
+                        div.style.transition = "3s";
+                        document.body.appendChild(div);
+                        setTimeout(() => div.style.top = "110vh", 100);
+                    }, i * 100);
+                }
+            }
+        }
+
+        // 5. مشغل الموسيقى
+        function toggleMusic() {
+            const music = document.getElementById('bg-music');
+            const btn = document.getElementById('music-control');
+            if (music.paused) { music.play(); btn.innerText = "⏸️"; }
+            else { music.pause(); btn.innerText = "🎵"; }
+        }
+
+        // 6. قلوب وورد طائرة
+        function createFloatingElement(emoji) {
+            const element = document.createElement('div');
+            element.innerHTML = emoji;
+            element.style.position = 'fixed';
+            element.style.fontSize = '2em';
+            element.style.left = Math.random() * 100 + 'vw';
+            element.style.top = '100vh';
+            element.style.animation = 'floatUp 6s linear';
+            element.style.zIndex = '50';
+            element.style.pointerEvents = 'none';
+            document.body.appendChild(element);
+
+            setTimeout(() => {
+                element.remove();
+            }, 6000);
+        }
+
+        function startFloatingElements() {
+            setInterval(() => createFloatingElement('❤️'), 1500);
+            setInterval(() => createFloatingElement('💖'), 2000);
+            setInterval(() => createFloatingElement('🌹'), 2500);
+            setInterval(() => createFloatingElement('💕'), 1800);
+        }
+
+        // ابدأ العناصر الطائرة بعد فتح الموقع
+        function checkPass() {
+            const pass = document.getElementById('pass').value;
+            if(pass === "2024") { // عدل الباسورد هنا
+                document.getElementById('login-overlay').style.display = 'none';
+                const content = document.getElementById('content');
+                content.style.display = 'block';
+                setTimeout(() => content.style.opacity = '1', 100);
+                startHearts();
+                startFloatingElements(); // ابدأ القلوب والورد الطائرة
+            } else {
+                alert("كلمة السر غلط.. حاولي تاني يا قمري!");
+            }
+        }
+    </script>
+    </body>
+</html>
